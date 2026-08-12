@@ -1,0 +1,792 @@
+﻿<!doctype html>
+<html lang="ru" id="top">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Coffee House | Кофейня в Ивановских прудах</title>
+    <meta name="description" content="Mini Coffee House — уютная кофейня в парке Ивановские пруды, Красногорск. Кофе, десерты, снеки и место, где приятно работать, читать и встречаться с друзьями." />
+    <style>
+      :root {
+        --bg: #0b0f0d;
+        --panel: rgba(255,255,255,0.07);
+        --panel-strong: rgba(255,255,255,0.11);
+        --text: #f6f1e7;
+        --muted: rgba(246,241,231,0.72);
+        --accent: #d7a15d;
+        --accent-2: #7eb18a;
+        --line: rgba(255,255,255,0.12);
+        --shadow: 0 28px 80px rgba(0,0,0,0.36);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(215,161,93,0.22), transparent 28%),
+          radial-gradient(circle at top right, rgba(126,177,138,0.18), transparent 24%),
+          linear-gradient(180deg, #0b0f0d 0%, #111614 100%);
+      }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; }
+      .page { position: relative; overflow: clip; }
+      .page::before,
+      .page::after {
+        content: "";
+        position: fixed;
+        width: 28rem;
+        height: 28rem;
+        border-radius: 50%;
+        filter: blur(70px);
+        opacity: 0.18;
+        pointer-events: none;
+      }
+      .page::before { top: -8rem; right: -6rem; background: #d7a15d; }
+      .page::after { bottom: -10rem; left: -8rem; background: #7eb18a; }
+      .wrap { width: min(1180px, calc(100% - 28px)); margin: 0 auto; }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        z-index: 40;
+        background: rgba(255,255,255,0.05);
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--accent), #f6d59f);
+        box-shadow: 0 0 18px rgba(215,161,93,0.55);
+      }
+      .topbar {
+        position: sticky;
+        top: 3px;
+        z-index: 30;
+        backdrop-filter: blur(18px);
+        background: rgba(11,15,13,0.68);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+      .brand { display: flex; flex-direction: column; gap: 4px; }
+      .brand strong { font-size: 0.95rem; letter-spacing: 0.09em; text-transform: uppercase; }
+      .brand span { color: var(--muted); font-size: 0.88rem; }
+      .nav { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 0.95rem; }
+      .nav a:hover { color: var(--text); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.06);
+      }
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #9ee0a6;
+        animation: pulse 2.2s infinite;
+      }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(158,224,166,0.34); }
+        70% { box-shadow: 0 0 0 12px rgba(158,224,166,0); }
+        100% { box-shadow: 0 0 0 0 rgba(158,224,166,0); }
+      }
+      .hero { padding: 26px 0 18px; }
+      .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: stretch; }
+      .hero-card,
+      .panel,
+      .feature,
+      .menu-item,
+      .info-card,
+      .cta-box,
+      .gallery-frame { border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+      .hero-card {
+        position: relative;
+        min-height: 680px;
+        border-radius: 32px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(7,9,8,0.12), rgba(7,9,8,0.75)),
+          url("./assets/hero.webp") center/cover no-repeat;
+      }
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 75% 12%, rgba(255,255,255,0.12), transparent 18%),
+          linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.5));
+      }
+      .hero-card::before {
+        content: "";
+        position: absolute;
+        inset: auto -12% -28% auto;
+        width: 36rem;
+        height: 36rem;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(215,161,93,0.25), transparent 60%);
+        filter: blur(10px);
+        animation: floatGlow 10s ease-in-out infinite alternate;
+      }
+      @keyframes floatGlow {
+        from { transform: translate3d(0,0,0) scale(1); }
+        to { transform: translate3d(-16px,-14px,0) scale(1.08); }
+      }
+      .hero-content { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 28px; }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        width: fit-content;
+        margin-bottom: 16px;
+        font-size: 0.92rem;
+      }
+      .eyebrow i { width: 9px; height: 9px; border-radius: 50%; background: #9ad3a2; box-shadow: 0 0 0 6px rgba(154,211,162,0.12); }
+      h1 { margin: 0; max-width: 11ch; font-size: clamp(3.2rem, 6vw, 5.9rem); line-height: 0.94; letter-spacing: -0.06em; }
+      .hero-copy { margin: 18px 0 22px; max-width: 58ch; color: rgba(246,241,231,0.86); font-size: 1.06rem; line-height: 1.7; }
+      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 46px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-weight: 700;
+        transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary { background: linear-gradient(135deg, #f1d6a8, #d7a15d); color: #1a160f; box-shadow: 0 14px 28px rgba(215,161,93,0.22); }
+      .btn-secondary { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: var(--text); }
+      .btn-ghost { background: transparent; border-color: rgba(255,255,255,0.14); color: var(--text); }
+      .hero-aside { display: grid; gap: 22px; }
+      .panel { border-radius: 28px; overflow: hidden; }
+      .hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1px; background: rgba(255,255,255,0.08); }
+      .hero-stat { padding: 20px; background: rgba(15,19,17,0.8); }
+      .hero-stat strong { display: block; font-size: 1.8rem; line-height: 1; margin-bottom: 8px; }
+      .hero-stat span { color: var(--muted); line-height: 1.45; font-size: 0.95rem; }
+      .photo-mosaic { padding: 18px; display: grid; gap: 14px; }
+      .mosaic-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+      .photo-card { position: relative; overflow: hidden; border-radius: 22px; min-height: 180px; cursor: zoom-in; }
+      .photo-card img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 0.6s ease; }
+      .photo-card:hover img { transform: scale(1.04); }
+      .photo-card::after { content: attr(data-caption); position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 10px 12px; border-radius: 14px; background: rgba(11,15,13,0.58); backdrop-filter: blur(10px); font-size: 0.88rem; }
+      .photo-card.tall { min-height: 374px; }
+      .ticker { overflow: hidden; padding: 16px 0 8px; }
+      .ticker-track { display: flex; gap: 28px; width: max-content; white-space: nowrap; animation: ticker 24s linear infinite; color: rgba(246,241,231,0.82); font-size: 0.95rem; }
+      .ticker-track span { display: inline-flex; align-items: center; gap: 10px; }
+      .ticker-track span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(215,161,93,0.12); }
+      @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      .section { padding: 18px 0 28px; }
+      .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+      .section-head h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.02; letter-spacing: -0.05em; }
+      .section-head p { margin: 0; max-width: 62ch; color: var(--muted); line-height: 1.6; }
+      .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+      .reveal.in-view { opacity: 1; transform: translateY(0); }
+      .feature-grid,
+      .menu-grid,
+      .gallery-grid,
+      .stats-grid,
+      .info-grid { display: grid; gap: 16px; }
+      .feature-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .feature { padding: 22px; border-radius: 24px; }
+      .feature .icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; margin-bottom: 14px; background: linear-gradient(135deg, rgba(215,161,93,0.2), rgba(126,177,138,0.18)); border: 1px solid rgba(255,255,255,0.1); font-size: 1.2rem; }
+      .feature h3,
+      .menu-item h3,
+      .info-card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+      .feature p,
+      .menu-item p,
+      .info-card p,
+      .info-card li { margin: 0; color: var(--muted); line-height: 1.6; }
+      .menu-tools {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+      .filter-btn {
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.13);
+        background: rgba(255,255,255,0.05);
+        color: var(--text);
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+      }
+      .filter-btn:hover { transform: translateY(-1px); }
+      .filter-btn.active { background: linear-gradient(135deg, rgba(215,161,93,0.3), rgba(255,255,255,0.08)); border-color: rgba(215,161,93,0.35); }
+      .menu-count { color: var(--muted); font-size: 0.95rem; }
+      .menu-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .menu-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        transition: transform 0.22s ease, opacity 0.22s ease;
+      }
+      .menu-item:hover { transform: translateY(-3px); }
+      .menu-item[hidden] { display: none; }
+      .menu-item img { width: 100%; height: 220px; object-fit: cover; display: block; }
+      .menu-body { padding: 18px; }
+      .price {
+        display: inline-flex;
+        margin-top: 14px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #f7e2bc;
+        font-weight: 700;
+      }
+      .tag { display: inline-flex; margin-bottom: 10px; padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.08); }
+      .gallery-grid { grid-template-columns: 1.1fr 0.9fr 0.9fr; }
+      .gallery-frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        min-height: 260px;
+        cursor: zoom-in;
+        transition: transform 0.2s ease;
+      }
+      .gallery-frame:hover { transform: translateY(-3px); }
+      .gallery-frame.large { min-height: 540px; }
+      .gallery-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+      .gallery-frame:hover img { transform: scale(1.04); }
+      .gallery-caption {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(11,15,13,0.58);
+        backdrop-filter: blur(10px);
+        font-size: 0.9rem;
+      }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .stat-card { padding: 22px; border-radius: 24px; }
+      .stat-card strong { display: block; font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+      .stat-card span { color: var(--muted); line-height: 1.55; }
+      .info-grid { grid-template-columns: 1fr 1fr; }
+      .info-card { padding: 22px; border-radius: 24px; }
+      .info-card ul { padding-left: 18px; }
+      .visit-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+      .mini { color: var(--muted); font-size: 0.92rem; }
+      .cta-box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px;
+        align-items: center;
+        padding: 28px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, rgba(215,161,93,0.18), rgba(126,177,138,0.14)), rgba(255,255,255,0.05);
+      }
+      .cta-box h2 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.05em; }
+      .cta-box p { margin: 0; color: rgba(246,241,231,0.84); line-height: 1.65; max-width: 66ch; }
+      .contact { display: grid; gap: 10px; justify-items: end; text-align: right; }
+      .contact strong { font-size: 1.06rem; }
+      .contact span { color: var(--muted); }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%) translateY(20px);
+        opacity: 0;
+        z-index: 60;
+        padding: 12px 16px;
+        border-radius: 999px;
+        background: rgba(13,17,15,0.92);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 70;
+        padding: 20px;
+        background: rgba(4,6,5,0.84);
+        backdrop-filter: blur(10px);
+      }
+      .modal.open { display: flex; }
+      .modal-card { width: min(1100px, 100%); max-height: 92vh; display: grid; gap: 12px; }
+      .modal-media { position: relative; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); background: #0d1110; }
+      .modal-media img { display: block; width: 100%; max-height: 80vh; object-fit: contain; background: #0d1110; }
+      .modal-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--text); }
+      .modal-close { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: var(--text); cursor: pointer; }
+      @media (max-width: 980px) {
+        .hero-grid, .feature-grid, .menu-grid, .gallery-grid, .stats-grid, .info-grid, .cta-box { grid-template-columns: 1fr; }
+        .hero-card { min-height: 600px; }
+        .gallery-frame.large { min-height: 420px; }
+        .contact, .topbar-inner { justify-items: start; text-align: left; align-items: start; }
+        .nav { justify-content: flex-start; }
+      }
+      @media (max-width: 640px) {
+        .wrap { width: min(100% - 18px, 1180px); }
+        .hero { padding-top: 18px; }
+        .hero-card { min-height: 540px; border-radius: 26px; }
+        .hero-content, .menu-body, .feature, .info-card, .stat-card, .cta-box { padding: 18px; }
+        h1 { max-width: 9ch; }
+        .hero-meta { grid-template-columns: 1fr; }
+        .mosaic-grid { grid-template-columns: 1fr; }
+        .menu-item img { height: 200px; }
+        .topbar-inner { padding: 12px 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    <div class="page">
+      <header class="topbar">
+        <div class="wrap topbar-inner">
+          <div class="brand">
+            <strong>Mini Coffee House</strong>
+            <span>Парк Ивановские пруды, Красногорск</span>
+          </div>
+          <nav class="nav" aria-label="Основная навигация">
+            <a href="#about">О нас</a>
+            <a href="#menu">Меню</a>
+            <a href="#gallery">Фото</a>
+            <a href="#visit">Как найти</a>
+          </nav>
+          <div class="pill"><span class="status-dot"></span><span>Сейчас: кофе, десерты, прогулка</span></div>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="wrap hero-grid">
+            <article class="hero-card reveal">
+              <div class="hero-content">
+                <div class="eyebrow"><i></i> уютная кофейня у воды и в зелени парка</div>
+                <h1>Кофе, десерты и спокойный ритм дня</h1>
+                <p class="hero-copy">Mini Coffee House — место, где легко остаться подольше: выпить кофе на прогулке, открыть ноутбук, прочитать пару глав любимой книги или встретиться с друзьями в атмосфере теплого современного пространства.</p>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#menu">Посмотреть меню</a>
+                  <a class="btn btn-secondary" href="#visit">Адрес и маршрут</a>
+                  <button class="btn btn-ghost" type="button" id="copyAddressBtn">Скопировать адрес</button>
+                </div>
+              </div>
+            </article>
+
+            <div class="hero-aside">
+              <div class="panel photo-mosaic reveal">
+                <div class="mosaic-grid">
+                  <div class="photo-card tall" data-src="./assets/park-drinks.jpg" data-caption="Напитки на террасе у воды"><img src="./assets/park-drinks.jpg" alt="Напитки на террасе у пруда" /></div>
+                  <div class="photo-card" data-src="./assets/espresso-cup.jpg" data-caption="Кофе из-под рожка"><img src="./assets/espresso-cup.jpg" alt="Кофе из рожка в машине" /></div>
+                  <div class="photo-card" data-src="./assets/donuts-plate.jpg" data-caption="Донаты и кофе на деревянной подставке"><img src="./assets/donuts-plate.jpg" alt="Донаты и латте на столе" /></div>
+                  <div class="photo-card" data-src="./assets/poster.jpg" data-caption="Стильная сторис-открытка Mini Coffee House"><img src="./assets/poster.jpg" alt="Постер Mini Coffee House" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-track">
+            <span>кофе для прогулки</span><span>витрина с десертами</span><span>место для работы</span><span>встречи с друзьями</span><span>парк Ивановские пруды</span><span>уютный современный стиль</span>
+            <span>кофе для прогулки</span><span>витрина с десертами</span><span>место для работы</span><span>встречи с друзьями</span><span>парк Ивановские пруды</span><span>уютный современный стиль</span>
+          </div>
+        </div>
+        <section class="section">
+          <div class="wrap">
+            <div class="section-head reveal">
+              <div>
+                <h2>За что сюда хочется вернуться</h2>
+                <p>Сайт теперь живой: блоки появляются при прокрутке, меню можно фильтровать по категориям, а фотографии открываются в полноэкранном просмотре.</p>
+              </div>
+            </div>
+
+            <div class="feature-grid">
+              <article class="feature panel reveal">
+                <div class="icon">☕</div>
+                <h3>Кофе на каждый ритм</h3>
+                <p>Эспрессо, капучино, латте и напитки с собой для прогулок по парку или короткой остановки.</p>
+              </article>
+              <article class="feature panel reveal">
+                <div class="icon">🍰</div>
+                <h3>Десерты и витрина</h3>
+                <p>Витрина и сладкие кадры стали частью дизайна, чтобы сайт передавал ту самую атмосферу ожидания вкусного.</p>
+              </article>
+              <article class="feature panel reveal">
+                <div class="icon">🌿</div>
+                <h3>Место для паузы</h3>
+                <p>Кофейня органично подходит для чтения, работы за ноутбуком и неспешных встреч с друзьями.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="menu">
+          <div class="wrap">
+            <div class="section-head reveal">
+              <div>
+                <h2>Меню с фильтром</h2>
+                <p>Нажмите на категорию, и сайт покажет только кофе, еду, десерты или напитки. Это небольшая, но полезная интерактивность для пользователей с телефона.</p>
+              </div>
+            </div>
+
+            <div class="menu-tools reveal">
+              <div class="filters" role="tablist" aria-label="Фильтр меню">
+                <button class="filter-btn active" type="button" data-filter="all">Все</button>
+                <button class="filter-btn" type="button" data-filter="coffee">Кофе</button>
+                <button class="filter-btn" type="button" data-filter="dessert">Десерты</button>
+                <button class="filter-btn" type="button" data-filter="food">Еда</button>
+                <button class="filter-btn" type="button" data-filter="drinks">Напитки</button>
+              </div>
+              <div class="menu-count" id="menuCount">Показано 8 из 8</div>
+            </div>
+
+            <div class="menu-grid">
+              <article class="menu-item panel reveal" data-category="coffee">
+                <img src="./assets/espresso-cup.jpg" alt="Кофе из рожка в машине" />
+                <div class="menu-body">
+                  <span class="tag">Кофе</span>
+                  <h3>Эспрессо у стойки</h3>
+                  <p>Крепкий старт для утра и короткой остановки перед прогулкой по парку.</p>
+                  <div class="price">от 170 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="coffee">
+                <img src="./assets/two-cups.jpg" alt="Два кофе с латте-артом" />
+                <div class="menu-body">
+                  <span class="tag">Кофе</span>
+                  <h3>Пара чашек</h3>
+                  <p>Идеально для встречи вдвоем: мягкий вкус, красивый кремовый рисунок, спокойный момент.</p>
+                  <div class="price">от 220 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="food">
+                <img src="./assets/hotdog-sip.jpg" alt="Хот-дог с начинкой и хрустящей посыпкой" />
+                <div class="menu-body">
+                  <span class="tag">Еда</span>
+                  <h3>Сытный хот-дог</h3>
+                  <p>Быстрый перекус для тех, кто гуляет долго и хочет взять что-то вкусное в руки.</p>
+                  <div class="price">от 250 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="drinks">
+                <img src="./assets/park-drinks.jpg" alt="Три ярких напитка на деревянном столе у пруда" />
+                <div class="menu-body">
+                  <span class="tag">Напитки</span>
+                  <h3>Летние стаканы</h3>
+                  <p>Яркие напитки, которые сразу делают кадр более живым и прогулку более легкой.</p>
+                  <div class="price">от 190 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="dessert">
+                <img src="./assets/donuts-plate.jpg" alt="Три доната на деревянной подставке" />
+                <div class="menu-body">
+                  <span class="tag">Десерты</span>
+                  <h3>Донаты к кофе</h3>
+                  <p>Нежный и яркий вариант для тех, кто любит что-то сладкое к чашке капучино.</p>
+                  <div class="price">от 120 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="dessert">
+                <img src="./assets/waffle-dessert.jpg" alt="Вафля с мороженым, конфетами и декором" />
+                <div class="menu-body">
+                  <span class="tag">Десерты</span>
+                  <h3>Десертный стакан</h3>
+                  <p>Яркая подача для тех, кто любит не только вкус, но и выразительную форму.</p>
+                  <div class="price">от 280 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="dessert">
+                <img src="./assets/gelato-scooping.jpg" alt="Приготовление мороженого в витрине" />
+                <div class="menu-body">
+                  <span class="tag">Десерты</span>
+                  <h3>Мороженое в витрине</h3>
+                  <p>Холодное настроение для теплого дня и прогулки рядом с прудом.</p>
+                  <div class="price">от 200 ₽</div>
+                </div>
+              </article>
+              <article class="menu-item panel reveal" data-category="drinks">
+                <img src="./assets/three-drinks.jpg" alt="Три напитка разных цветов на террасе" />
+                <div class="menu-body">
+                  <span class="tag">Напитки</span>
+                  <h3>Три цвета лета</h3>
+                  <p>Формат для компании или для тех, кто любит выбирать по настроению и цвету.</p>
+                  <div class="price">от 160 ₽</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section" id="gallery">
+          <div class="wrap">
+            <div class="section-head reveal">
+              <div>
+                <h2>Фото-истории</h2>
+                <p>Кликните на любое фото, чтобы открыть его в большом просмотре. Я специально собрал сюда самые атмосферные кадры: напитки, десерты, приготовление кофе и сторис-постер.</p>
+              </div>
+            </div>
+
+            <div class="gallery-grid">
+              <div class="gallery-frame large reveal" data-src="./assets/poster.jpg" data-caption="Mini Coffee House в формате сторис-афиши">
+                <img src="./assets/poster.jpg" alt="Сторис-постер Mini Coffee House" />
+                <div class="gallery-caption">Mini Coffee House в формате сторис-афиши</div>
+              </div>
+              <div class="gallery-frame reveal" data-src="./assets/espresso-hand.jpg" data-caption="Настоящая работа бариста">
+                <img src="./assets/espresso-hand.jpg" alt="Бариста готовит эспрессо" />
+                <div class="gallery-caption">Настоящая работа бариста</div>
+              </div>
+              <div class="gallery-frame reveal" data-src="./assets/donut-latte.jpg" data-caption="Сладкая пауза с кофе и донатом">
+                <img src="./assets/donut-latte.jpg" alt="Латте и донат на деревянной поверхности" />
+                <div class="gallery-caption">Сладкая пауза с кофе и донатом</div>
+              </div>
+              <div class="gallery-frame reveal" data-src="./assets/gelato-scoop.jpg" data-caption="Мороженое на витрине">
+                <img src="./assets/gelato-scoop.jpg" alt="Приготовление мороженого" />
+                <div class="gallery-caption">Мороженое на витрине</div>
+              </div>
+              <div class="gallery-frame reveal" data-src="./assets/whipped-cup.jpg" data-caption="Кремовый напиток и десертная подача">
+                <img src="./assets/whipped-cup.jpg" alt="Напиток и сладкая подача" />
+                <div class="gallery-caption">Кремовый напиток и десертная подача</div>
+              </div>
+              <div class="gallery-frame reveal" data-src="./assets/park-drinks.jpg" data-caption="Летние напитки у пруда">
+                <img src="./assets/park-drinks.jpg" alt="Три напитка на фоне парка" />
+                <div class="gallery-caption">Летние напитки у пруда</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="wrap">
+            <div class="stats-grid">
+              <article class="stat-card panel reveal">
+                <strong data-count="4">0</strong>
+                <span>сценария для визита: на ходу, с ноутбуком, на свидании, с друзьями</span>
+              </article>
+              <article class="stat-card panel reveal">
+                <strong data-count="8">0</strong>
+                <span>визуальных карточек с реальными фото и живой подачей</span>
+              </article>
+              <article class="stat-card panel reveal">
+                <strong data-count="1">0</strong>
+                <span>парк, который задает локации характер и делает маршрут приятнее</span>
+              </article>
+              <article class="stat-card panel reveal">
+                <strong data-count="100">0</strong>
+                <span>процентов атмосферы, когда хочется задержаться и сделать еще один кадр</span>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="visit">
+          <div class="wrap">
+            <div class="section-head reveal">
+              <div>
+                <h2>Как найти</h2>
+                <p>Яндекс Карты уже подключены через прямую ссылку. Тут же можно скопировать адрес в буфер, если вы отправляете его друзьям или делитесь в мессенджере.</p>
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <article class="info-card panel reveal">
+                <h3>Адрес</h3>
+                <p id="addressText">Московская область, Красногорск, парк Ивановские пруды</p>
+                <p class="mini">Прямой маршрут откроется в Яндекс Картах.</p>
+                <div class="visit-actions">
+                  <a class="btn btn-primary" href="https://yandex.ru/maps/213/moscow/?ll=37.453447%2C55.785730&mode=routes&rtext=~55.820201%2C37.315018&rtt=comparison&ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D30579888115&z=11" target="_blank" rel="noopener noreferrer">Открыть маршрут</a>
+                  <button class="btn btn-secondary" type="button" id="copyAddressBtn2">Скопировать адрес</button>
+                </div>
+              </article>
+              <article class="info-card panel reveal">
+                <h3>Для кого это место</h3>
+                <ul>
+                  <li>Для тех, кто хочет выпить кофе на прогулке</li>
+                  <li>Для удаленной работы и коротких встреч</li>
+                  <li>Для семейных выходных и неспешных разговоров</li>
+                  <li>Для любителей десертов и красивых кадров</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section footer-cta">
+          <div class="wrap">
+            <div class="cta-box panel reveal">
+              <div>
+                <h2>Mini Coffee House теперь выглядит и работает как полноценный лендинг</h2>
+                <p>Здесь есть анимации, фильтр меню, модальный просмотр фото, кнопка копирования адреса, прогресс прокрутки и плавное появление блоков. Если хотите, следующим шагом я могу добавить форму обратной связи, телефон, WhatsApp или отдельную страницу меню.</p>
+              </div>
+              <div class="contact">
+                <strong>@mini_coffee_house</strong>
+                <span>Красногорск, Ивановские пруды</span>
+                <a class="btn btn-secondary" href="https://yandex.ru/maps/213/moscow/?ll=37.453447%2C55.785730&mode=routes&rtext=~55.820201%2C37.315018&rtt=comparison&ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D30579888115&z=11" target="_blank" rel="noopener noreferrer">Маршрут в Яндекс Картах</a>
+                <a class="btn btn-primary" href="#top">Наверх</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">Адрес скопирован</div>
+
+      <div class="modal" id="lightbox" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+          <div class="modal-bar">
+            <div id="modalCaption">Фото</div>
+            <button class="modal-close" type="button" id="closeModalBtn" aria-label="Закрыть просмотр">✕</button>
+          </div>
+          <div class="modal-media">
+            <img id="modalImage" src="" alt="" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const progressBar = document.getElementById('progressBar');
+      const revealItems = document.querySelectorAll('.reveal');
+      const counters = document.querySelectorAll('[data-count]');
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const menuItems = document.querySelectorAll('.menu-item');
+      const menuCount = document.getElementById('menuCount');
+      const toast = document.getElementById('toast');
+      const addressText = document.getElementById('addressText');
+      const copyAddressBtn = document.getElementById('copyAddressBtn');
+      const copyAddressBtn2 = document.getElementById('copyAddressBtn2');
+      const lightbox = document.getElementById('lightbox');
+      const modalImage = document.getElementById('modalImage');
+      const modalCaption = document.getElementById('modalCaption');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const galleryItems = document.querySelectorAll('[data-src]');
+      const addressValue = addressText.textContent.trim();
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('show'), 1700);
+      }
+
+      async function copyAddress() {
+        try {
+          await navigator.clipboard.writeText(addressValue);
+          showToast('Адрес скопирован');
+        } catch {
+          showToast('Не удалось скопировать');
+        }
+      }
+
+      copyAddressBtn.addEventListener('click', copyAddress);
+      copyAddressBtn2.addEventListener('click', copyAddress);
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            if (entry.target.matches('[data-count]')) {
+              animateCounter(entry.target);
+              observer.unobserve(entry.target);
+            }
+          }
+        });
+      }, { threshold: 0.2 });
+
+      revealItems.forEach((item) => observer.observe(item));
+      counters.forEach((item) => observer.observe(item));
+
+      function animateCounter(el) {
+        const target = Number(el.dataset.count || 0);
+        const duration = 900;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased);
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      filterButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const filter = button.dataset.filter;
+          filterButtons.forEach((b) => b.classList.toggle('active', b === button));
+          let visible = 0;
+          menuItems.forEach((item) => {
+            const match = filter === 'all' || item.dataset.category === filter;
+            item.hidden = !match;
+            if (match) visible += 1;
+          });
+          menuCount.textContent = `Показано ${visible} из ${menuItems.length}`;
+        });
+      });
+
+      function openModal(src, caption, alt) {
+        modalImage.src = src;
+        modalImage.alt = alt || caption;
+        modalCaption.textContent = caption || 'Фото';
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        modalImage.src = '';
+      }
+
+      galleryItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const img = item.querySelector('img');
+          openModal(item.dataset.src, item.dataset.caption, img ? img.alt : 'Фото');
+        });
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) closeModal();
+      });
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeModal();
+      });
+
+      function updateProgress() {
+        const scrolled = window.scrollY;
+        const height = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = height > 0 ? (scrolled / height) * 100 : 0;
+        progressBar.style.width = `${percent}%`;
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    </script>
+  </body>
+</html>
+
+
